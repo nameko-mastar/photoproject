@@ -1,29 +1,35 @@
-<!-- 静的ファイルのURLを生成するstaticタグをロードする-->
+<!-- Djangoのstaticタグを使えるようにする（CSSや画像のURL生成に必要） -->
 {% load static %}
+
 <!doctype html>
-<!-- 言語指定をenからjaに変更-->
-<html lang="en">
+<!-- HTML文書の種類を宣言（HTML5） -->
+<html lang="ja"> <!-- 言語を日本語に設定（SEOや読み上げに影響） -->
+
   <head>
+    <!-- 文字コードをUTF-8に設定（日本語対応） -->
     <meta charset="utf-8">
+    <!-- モバイル対応のための表示設定 -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- ページの説明（検索エンジン向け） -->
     <meta name="description" content="">
-    <meta name="author"
-          content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
+    <!-- 作者情報（任意） -->
+    <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
+    <!-- 使用ツールの情報（任意） -->
     <meta name="generator" content="Hugo 0.84.0">
-    <!-- ヘッダー情報のタイトルを個別に設定できるようにする-->
+
+    <!-- ページタイトルを動的に挿入（各ページで上書き可能） -->
     <title>{% block title %}{% endblock %}</title>
-    
-    <!-- staticでfavicon.icoのURLを生成する -->
-    <link rel="icon" type="image/x-icon"
-　　        href={% static 'assets/favicon.ico' %} />
-　　       
-    <!-- Bootstrap core CSS -->
-    <!-- Bootstrap core CSSを読み込むコードをBootstrapからコピー-->
+
+    <!-- ファビコン（タブアイコン）をstaticから読み込む -->
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/favicon.ico' %}" />
+
+    <!-- BootstrapのCSSをCDNから読み込む（デザイン用） -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
           rel="stylesheet"
           integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
           crossorigin="anonymous">
 
+    <!-- 画像プレースホルダーのスタイル（Bootstrapの例） -->
     <style>
       .bd-placeholder-img {
         font-size: 1.125rem;
@@ -38,60 +44,80 @@
           font-size: 3.5rem;
         }
       }
-    </style>    
+    </style>
   </head>
-  
+
   <body>
-    <!-- ページのヘッダー-->
+    <!-- サイト全体のヘッダー -->
     <header>
-      <!-- ナビゲーションバーのヘッダー-->
+      <!-- ナビゲーションバーの展開部分（折りたたみメニュー） -->
       <div class="collapse bg-dark" id="navbarHeader">
         <div class="container">
           <div class="row">
+            <!-- サイト紹介文 -->
             <div class="col-sm-8 col-md-7 py-4">
-              <!-- ヘッダーのタイトルと本文-->
-              <h4 class="text-white">お気に入りを見つけよう！</h4>
-              <p class="text-muted">
-                誰でも参加できる写真投稿サイトです。
-                自分で撮影した写真なら何でもオッケー！
-                でも、カテゴリに属する写真に限ります。
-                コメントも付けてください！
-              </p>
+              <h4 class="text-white">お気に入りを見つけよう☆</h4>
+              <p class="text-muted">誰でも参加できる写真投稿サイトです。</p>
             </div>
+
+            <!-- メニュー（ログイン状態に応じて表示切り替え） -->
             <div class="col-sm-4 offset-md-1 py-4">
               <h4 class="text-white">Contact</h4>
               <ul class="list-unstyled">
-                <!-- ナビゲーションメニュー-->
                 {% if user.is_authenticated %}
-                <!-- ログイン中のメニュー-->
-                <li><a href="{% url 'photo:mypage' %}"
-                       class="text-white">マイページ</a></li>
-                <li><a href="{% url 'accounts:logout' %}"
-                       class="text-white">ログアウト</a></li>
-                <li><a href="{% url 'password_reset' %}"
-                       class="text-white">パスワードのリセット</a></li>
-                <li><a href="mailto:admin@example.com"
-                       class="text-white">Email me</a></li>
+                <!-- ログイン中のメニュー -->
+                <li>
+                  <!-- マイページへのリンク -->
+                  <a href="{% url 'photo:mypage' %}" class="text-white">マイページ</a>
+                </li>
+
+                <li>
+                  <!-- POST方式のログアウトフォーム（安全なログアウト処理） -->
+                  <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %} <!-- CSRF対策トークン（必須） -->
+                    <button type="submit" class="btn btn-link text-white p-0">ログアウト</button>
+                  </form>
+                </li>
+
+                <li>
+                  <!-- パスワードリセットページへのリンク -->
+                  <a href="{% url 'password_reset' %}" class="text-white">パスワードのリセット</a>
+                </li>
+
+                <li>
+                  <!-- 管理者へのメールリンク -->
+                  <a href="mailto:admin@example.com" class="text-white">Email me</a>
+                </li>
+
                 {% else %}
-                <!-- ログイン状態ではない場合のメニュー-->
-                <li><a href="{% url 'accounts:signup' %}"
-                       class="text-white">サインアップ</a></li>
-                <li><a href="{% url 'accounts:login' %}"
-                       class="text-white">ログイン</a></li>
-                <li><a href="mailto:admin@example.com"
-                       class="text-white">Email me</a></li>
+                <!-- 未ログイン時のメニュー -->
+                <li>
+                  <!-- サインアップページへのリンク -->
+                  <a href="{% url 'accounts:signup' %}" class="text-white">サインアップ</a>
+                </li>
+
+                <li>
+                  <!-- ログインページへのリンク -->
+                  <a href="{% url 'accounts:login' %}" class="text-white">ログイン</a>
+                </li>
+
+                <li>
+                  <!-- 管理者へのメールリンク -->
+                  <a href="mailto:admin@example.com" class="text-white">Email me</a>
+                </li>
                 {% endif %}
               </ul>
             </div>
           </div>
         </div>
       </div>
-      <!-- ナビゲーションバー-->
+
+      <!-- ナビゲーションバー本体 -->
       <div class="navbar navbar-dark bg-dark shadow-sm">
         <div class="container">
-          <!-- トップページへのリンク-->
-          <a href="{% url 'photo:index' %}"
-             class="navbar-brand d-flex align-items-center">
+          <!-- サイトロゴとトップページへのリンク -->
+          <a href="{% url 'photo:index' %}" class="navbar-brand d-flex align-items-center">
+            <!-- アイコン（カメラ風） -->
             <svg xmlns="http://www.w3.org/2000/svg"
                  width="20" height="20" fill="none"
                  stroke="currentColor"
@@ -101,12 +127,14 @@
                  aria-hidden="true"
                  class="me-2"
                  viewBox="0 0 24 24">
-                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                 <circle cx="12" cy="13" r="4"/></svg>
-            <!-- リンクテキスト-->
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <!-- サイト名 -->
             <strong>Photo Gallery</strong>
           </a>
-          <!-- トグルボタン-->
+
+          <!-- メニュー展開ボタン（スマホ対応） -->
           <button class="navbar-toggler"
                   type="button"
                   data-bs-toggle="collapse"
@@ -119,29 +147,29 @@
         </div>
       </div>
     </header>
-    
-    <!-- メインコンテンツ-->
+
+    <!-- メインコンテンツ（各ページで埋め込む） -->
     <main>
-      <!-- <main>タグの要素をすべて削除して以下に書き換え-->
-      <!-- メインコンテンツの本体部分は各ページのテンプレートで埋め込む-->
       {% block contents %}{% endblock %}
     </main>
-    
+
     <!-- フッター -->
     <footer class="text-muted py-5">
       <div class="container">
+        <!-- ページ上部へのリンク -->
         <p class="float-end mb-1">
           <a href="#">Back to top</a>
         </p>
-        <!-- フッターのテキストを任意のものに書き換え-->
+        <!-- フッターの説明文 -->
         <p class="mb-1">
-          Photo Gallery is &copy; Bootstrap, but please post a lot!</p>
+          Photo Gallery is &copy; Bootstrap, but please post a lot!
+        </p>
       </div>
     </footer>
-    
-    <!-- BootstrapからJavaScriptを読み込むコードをコピーして貼り付け-->
+
+    <!-- BootstrapのJavaScriptを読み込む（動的機能に必要） -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
-            crossorigin="anonymous"></script>      
+            crossorigin="anonymous"></script>
   </body>
 </html>
